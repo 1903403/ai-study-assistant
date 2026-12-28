@@ -1,0 +1,60 @@
+# On every push to `main`, build the web app in DEMO mode and publish it to
+# GitHub Pages at https://<your-username>.github.io/<repo-name>/
+#
+# Demo mode uses fake data and no backend, so the link always works, even
+# when free-tier servers are asleep.
+#
+# One-time setup: GitHub repo → Settings → Pages → Source: "GitHub Actions".
+name: Deploy web demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # also allow running it manually from the Actions tab
+
+# Permissions the Pages deployment needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; a newer push cancels an older one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+          cache: true
+
+      - run: flutter pub get
+
+      # --base-href must match the repo name because Pages serves the site
+      # from https://<user>.github.io/<repo-name>/ rather than the domain root.
+      - name: Build web (demo mode)
+        run: >
+          flutter build web --release
+          --dart-define=DEMO=true
+          --base-href "/${{ github.event.repository.name }}/"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
