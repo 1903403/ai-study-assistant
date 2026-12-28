@@ -1,0 +1,41 @@
+# Decisions
+
+Each entry: the choice, the options considered, and why. Newest at the bottom.
+
+## 1. Upgrade Flutter to current stable (2026-12-28)
+- **Options:** stay on Flutter 3.24.3 and pin old package versions, or upgrade.
+- **Chosen:** upgrade to the stable channel.
+- **Why:** current Riverpod, go_router and supabase_flutter need a newer Dart SDK. Pinning old versions is fragile and looks dated in a portfolio.
+
+## 2. One Python FastAPI service for AI; no Node.js (2026-12-28)
+- **Options:** (a) Node API + separate Python AI service; (b) Supabase Edge Functions (TypeScript) only; (c) Flutter → Supabase directly for auth/data/storage, plus one Python FastAPI service for AI.
+- **Chosen:** (c).
+- **Why:** one server to host and explain. Python has the best libraries for extracting text from PDF, DOCX and PPTX. Supabase Row Level Security protects data the app reads directly, so a separate CRUD API adds nothing.
+- **Trade-off:** the AI service must verify the Supabase JWT on every request itself.
+
+## 3. No RAG in version 1 (2026-12-28)
+- **Options:** pgvector RAG (chunks + embeddings + retrieval), or send the whole extracted text with page markers.
+- **Chosen:** send the whole text, with a cap of about 60 pages per file.
+- **Why:** Gemini Flash models have very long context windows; typical notes fit easily. Simpler pipeline, no retrieval misses, and `[Page n]` markers still allow page citations.
+- **Revisit when:** users upload whole textbooks, or token costs or limits become a problem.
+
+## 4. Gemini free tier behind a provider interface (2026-12-28)
+- **Why:** free, multimodal (reads photos of maths problems), long context. The interface lets us swap to Groq, OpenAI or Claude by changing one class.
+- **Caveat:** free-tier content may be used by Google to improve its products. The app must tell users this.
+
+## 5. Hosting (2026-12-28)
+- Web demo (demo mode) → GitHub Pages. APK → built by GitHub Actions, downloaded from GitHub Releases.
+- Database, auth, storage → Supabase cloud.
+- Python AI service → Render free tier (sleeps when idle, ~30–50 s cold start). Google Cloud Run is the upgrade path if cold starts hurt.
+
+## 6. Product shape (2026-12-28)
+- Launch: native splash → short animated logo → welcome screen (feature carousel + Sign up / Sign in). Signed-in users skip to Home.
+- Sign-up in 5 steps: name → level (secondary/university) → level details → AI preferences → email and password.
+- Multiple chats, each with its own memory and optional attached notes.
+- AI memory: profile-based system prompt + rolling summary of older messages + last ~20 messages + attached notes (marked as content, not instructions).
+- Design: palette #6F5849 / #A78B71 / #E5BF89 / #F6EBCE; Fraunces (headings) + Plus Jakarta Sans (body), bundled as assets; Cupertino touches on iOS.
+
+## 7. material_ui and cupertino_ui packages (2026-12-28)
+- **Context:** since Flutter 3.47, `package:flutter/material.dart` and `cupertino.dart` are deprecated; the widgets moved to the official `material_ui` and `cupertino_ui` packages (publisher: flutter.dev, BSD-3).
+- **Chosen:** depend on both and import `package:material_ui/material_ui.dart` / `package:cupertino_ui/cupertino_ui.dart` everywhere.
+- **Why:** deprecation notices fail `flutter analyze` in CI, and the new packages are where Material/Cupertino fixes ship.
