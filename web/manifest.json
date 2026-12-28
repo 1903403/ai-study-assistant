@@ -1,11 +1,11 @@
 {
-    "name": "ai_study_assistant",
-    "short_name": "ai_study_assistant",
+    "name": "Studia",
+    "short_name": "Studia",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#6F5849",
+    "theme_color": "#6F5849",
+    "description": "Studia: your AI study companion. Summaries, explanations and quizzes from your own notes.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
