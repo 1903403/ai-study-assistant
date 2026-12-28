@@ -4,7 +4,7 @@ A Flutter app for secondary-school and university students. Chat with an AI tuto
 
 > 🚧 In active development. See [docs/PLAN.md](docs/PLAN.md) for progress.
 
-**Live demo:** _coming soon (GitHub Pages, demo mode)_ · **Android APK:** _coming soon (GitHub Releases)_
+**Live demo:** [1903403.github.io/ai-study-assistant](https://1903403.github.io/ai-study-assistant/) (demo mode, sample data) · **Android APK:** _coming soon (GitHub Releases)_
 
 ## Tech stack
 
