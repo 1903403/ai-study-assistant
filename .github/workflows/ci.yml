@@ -10,7 +10,7 @@ jobs:
   flutter-checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Installs Flutter on the GitHub runner (cached between runs).
       - uses: subosito/flutter-action@v2
