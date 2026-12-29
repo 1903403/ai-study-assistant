@@ -30,9 +30,18 @@ Feature-first folders: `lib/features/<feature>/{data,domain,presentation}`, shar
 
 ```sh
 flutter pub get
-flutter run -d chrome --dart-define=DEMO=true   # demo mode: fake data, no backend
+
+# Demo mode: fake data, no backend
+flutter run -d chrome --dart-define=DEMO=true
+
+# Real Supabase backend: copy env/example.json to env/dev.json (git-ignored)
+# and fill in your project URL and publishable key
+flutter run -d chrome --web-port 5000 --dart-define-from-file=env/dev.json
+
 flutter analyze && flutter test
 ```
+
+Database setup: run the SQL files in `supabase/migrations/` in the Supabase SQL Editor, then `supabase/tests/rls_profiles_test.sql` to prove Row Level Security works.
 
 ## Key decisions
 

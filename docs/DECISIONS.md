@@ -39,3 +39,20 @@ Each entry: the choice, the options considered, and why. Newest at the bottom.
 - **Context:** since Flutter 3.47, `package:flutter/material.dart` and `cupertino.dart` are deprecated; the widgets moved to the official `material_ui` and `cupertino_ui` packages (publisher: flutter.dev, BSD-3).
 - **Chosen:** depend on both and import `package:material_ui/material_ui.dart` / `package:cupertino_ui/cupertino_ui.dart` everywhere.
 - **Why:** deprecation notices fail `flutter analyze` in CI, and the new packages are where Material/Cupertino fixes ship.
+
+## 8. Profile created by a database trigger from sign-up metadata (2026-12-29)
+- **Options:** (a) sign up, then insert the profile from the app in a second request; (b) send the onboarding answers as user metadata in `signUp` and let a `security definer` trigger insert the `profiles` row.
+- **Chosen:** (b).
+- **Why:** account and profile are created in one transaction, so a half-created account (user without profile) can't exist. It also works when "Confirm email" is on, where the app has no session yet and couldn't insert under RLS.
+- **Trade-off:** validation is duplicated (app validators + database `check` constraints). The database checks are the real guard; the app's are for friendly messages.
+
+## 9. RLS verified with a SQL test script (2026-12-29)
+- `supabase/tests/rls_profiles_test.sql` impersonates two users exactly as PostgREST does (role `authenticated` + `request.jwt.claims`) and asserts 7 rules, then cleans up.
+- **Why not a Dart test against the live project:** it would need real accounts, network and secrets in CI. The SQL test checks the policies themselves, which is what matters. It can move to pgTAP + `supabase test db` in CI later.
+
+## 10. Password reset via deep link (2026-12-29)
+- Reset emails link to `com.abdulsalam.studia://reset-password` on phones (registered in AndroidManifest.xml / Info.plist) and to the page's origin on web. supabase_flutter turns the link into a recovery session; the router opens "Choose a new password" on the recovery event.
+- Both URLs must be in Supabase → Authentication → URL Configuration → Redirect URLs.
+
+## 11. Supabase publishable key (2026-12-29)
+- supabase_flutter 2.18 deprecates `anonKey` in favour of `publishableKey` (`sb_publishable_…`). Config names follow: `SUPABASE_PUBLISHABLE_KEY` in `env/*.json` and GitHub Secrets.
