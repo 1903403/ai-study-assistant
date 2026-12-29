@@ -41,6 +41,10 @@ dependencies:
   # iOS-style icons, used on iPhone/iPad via AppIcons in core/widgets/adaptive.dart.
   cupertino_icons: ^1.0.8
 
+  # --- Backend ------------------------------------------------------------------
+  # Supabase client: email/password auth, Postgres (profiles), file storage.
+  supabase_flutter: ^2.18.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

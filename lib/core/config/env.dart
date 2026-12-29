@@ -6,13 +6,12 @@
 /// # Demo mode: fake data, no sign-in, no network (used for the web demo).
 /// flutter run -d chrome --dart-define=DEMO=true
 ///
-/// # Real backend (milestone 2 onwards).
-/// flutter run --dart-define=SUPABASE_URL=https://xyz.supabase.co \
-///             --dart-define=SUPABASE_ANON_KEY=... \
-///             --dart-define=AI_API_URL=https://study-ai.onrender.com
+/// # Real backend: values come from env/dev.json (git-ignored; copy
+/// # env/example.json to create it).
+/// flutter run -d chrome --dart-define-from-file=env/dev.json
 /// ```
 ///
-/// Only **public** values belong here. The Supabase anon key is designed to be
+/// Only **public** values belong here. The Supabase publishable key is designed to be
 /// public (Row Level Security protects the data). Secret keys such as the
 /// Gemini API key live only on the Python server, never in the app.
 abstract final class Env {
@@ -27,9 +26,16 @@ abstract final class Env {
   /// Supabase project URL (public).
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 
-  /// Supabase anon / publishable key (public, protected by RLS).
-  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  /// Supabase publishable key (public by design; RLS protects the data).
+  static const supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
 
   /// Base URL of the Python FastAPI AI service hosted on Render.
   static const aiApiUrl = String.fromEnvironment('AI_API_URL');
+
+  /// True when the app should use fake repositories: in demo mode, or when
+  /// no Supabase config was passed (so a plain `flutter run` still works).
+  static bool get useFakeBackend =>
+      isDemo || supabaseUrl.isEmpty || supabasePublishableKey.isEmpty;
 }

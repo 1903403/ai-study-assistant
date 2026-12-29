@@ -70,3 +70,7 @@ venv/
 
 # Node tooling (e.g. npx supabase)
 node_modules/
+
+# Local build config passed with --dart-define-from-file (keep example.json)
+env/*.json
+!env/example.json

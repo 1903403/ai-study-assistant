@@ -1,26 +1,34 @@
 import 'dart:async';
 
+import '../../profile/data/fake_profile_repository.dart';
+import '../../profile/domain/student_profile.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_repository.dart';
 
 /// An in-memory [AuthRepository] used in demo mode and in tests.
 ///
 /// Any email and password (6+ characters) "works", so a recruiter trying the
-/// web demo can walk through the whole sign-in flow without a real backend.
+/// web demo can walk through the whole flow without a real backend.
 /// Nothing is stored: refreshing the page signs you out.
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
     AppUser? initialUser,
+    this.profiles,
     this.latency = const Duration(milliseconds: 700),
   }) : _user = initialUser;
+
+  /// Optional fake profile store, so sign-up in demo mode saves the
+  /// onboarding answers just like the real database trigger does.
+  final FakeProfileRepository? profiles;
 
   /// Simulated network delay so loading spinners are visible in the demo.
   final Duration latency;
 
   AppUser? _user;
 
-  // A broadcast controller lets several listeners (router, screens) subscribe.
+  // Broadcast controllers let several listeners (router, screens) subscribe.
   final _controller = StreamController<AppUser?>.broadcast();
+  final _recovery = StreamController<void>.broadcast();
 
   @override
   AppUser? get currentUser => _user;
@@ -47,21 +55,41 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signUp({
+  Future<bool> signUp({
     required String email,
     required String password,
-    required String firstName,
+    required StudentProfile profile,
   }) async {
     await Future<void>.delayed(latency);
-    _setUser(AppUser(id: 'demo-user', email: email, firstName: firstName));
+    if (email.toLowerCase() == 'taken@example.com') {
+      throw const AuthException('An account with this email already exists.');
+    }
+    profiles?.save(profile);
+    _setUser(
+      AppUser(id: 'demo-user', email: email, firstName: profile.firstName),
+    );
+    return true;
   }
 
   @override
   Future<void> sendPasswordReset(String email) => Future<void>.delayed(latency);
 
   @override
+  Stream<void> passwordRecoveryEvents() => _recovery.stream;
+
+  /// Test helper: pretend the user opened a password-reset link.
+  void simulatePasswordRecovery() => _recovery.add(null);
+
+  @override
+  Future<void> updatePassword(String newPassword) =>
+      Future<void>.delayed(latency);
+
+  @override
   Future<void> signOut() async => _setUser(null);
 
-  /// Closes the stream controller (call from tests / provider disposal).
-  void dispose() => _controller.close();
+  /// Closes the stream controllers (call from tests / provider disposal).
+  void dispose() {
+    _controller.close();
+    _recovery.close();
+  }
 }

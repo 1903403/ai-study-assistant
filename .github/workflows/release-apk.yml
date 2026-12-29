@@ -10,7 +10,7 @@
 #   ANDROID_KEY_ALIAS         key alias (e.g. "upload")
 #   ANDROID_KEY_PASSWORD      key password
 #   SUPABASE_URL              public Supabase project URL      (milestone 2+)
-#   SUPABASE_ANON_KEY         public Supabase anon key          (milestone 2+)
+#   SUPABASE_PUBLISHABLE_KEY         public Supabase publishable key   (milestone 2+)
 #   AI_API_URL                Render URL of the Python service  (milestone 3+)
 #
 # Every APK is signed with the SAME keystore, so each new version installs
@@ -63,7 +63,7 @@ jobs:
           --build-name=${GITHUB_REF_NAME#v}
           --build-number=${{ github.run_number }}
           --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           --dart-define=AI_API_URL=${{ secrets.AI_API_URL }}
 
       - name: Rename APK
