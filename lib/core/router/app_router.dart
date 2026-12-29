@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_providers.dart';
-import '../../features/auth/presentation/placeholder_auth_screen.dart';
+import '../../features/auth/presentation/forgot_password_screen.dart';
+import '../../features/auth/presentation/reset_password_screen.dart';
+import '../../features/auth/presentation/sign_in_screen.dart';
+import '../../features/auth/presentation/sign_up/sign_up_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -41,14 +44,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         // premium than the default slide.
         pageBuilder: (_, state) => _fade(state, const WelcomeScreen()),
       ),
-      // Sign-in / sign-up get their real forms in milestone 2.
+      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(path: Routes.signUp, builder: (_, _) => const SignUpScreen()),
       GoRoute(
-        path: Routes.signIn,
-        builder: (_, _) => const PlaceholderAuthScreen(isSignUp: false),
+        path: Routes.forgotPassword,
+        builder: (_, _) => const ForgotPasswordScreen(),
       ),
       GoRoute(
-        path: Routes.signUp,
-        builder: (_, _) => const PlaceholderAuthScreen(isSignUp: true),
+        path: Routes.resetPassword,
+        builder: (_, _) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: Routes.home,
@@ -56,6 +60,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  // When the user opens the app from a password-reset email, Supabase signs
+  // them in with a temporary session and fires a "recovery" event. We then
+  // send them straight to the "choose a new password" screen.
+  final recovery = ref
+      .read(authRepositoryProvider)
+      .passwordRecoveryEvents()
+      .listen((_) => router.go(Routes.resetPassword));
+  ref.onDispose(recovery.cancel);
+
   ref.onDispose(router.dispose);
   return router;
 });

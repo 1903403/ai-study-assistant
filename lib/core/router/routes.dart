@@ -6,6 +6,10 @@ abstract final class Routes {
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const forgotPassword = '/forgot-password';
+
+  /// "Choose a new password", opened from the reset email. Private: the
+  /// reset link signs the user in with a temporary recovery session.
+  static const resetPassword = '/reset-password';
   static const home = '/home';
 
   /// Routes a signed-out user is allowed to see.

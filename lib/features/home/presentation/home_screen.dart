@@ -82,8 +82,15 @@ class _HomeTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    // Name and class come from the student's profile (saved at sign-up),
+    // falling back to the login metadata, then the demo student.
     final user = ref.watch(authStateProvider).value;
-    final name = user?.firstName ?? DemoData.studentFirstName;
+    final profile = ref.watch(myProfileProvider).value;
+    final firstName = profile?.firstName.trim() ?? '';
+    final name = firstName.isNotEmpty
+        ? firstName
+        : (user?.firstName ?? DemoData.studentFirstName);
+    final levelSummary = profile?.summary ?? '';
 
     return SafeArea(
       child: Center(
@@ -106,6 +113,13 @@ class _HomeTab extends ConsumerWidget {
                           ),
                         ),
                         Text('$name 👋', style: text.headlineLarge),
+                        if (levelSummary.isNotEmpty)
+                          Text(
+                            levelSummary,
+                            style: text.labelLarge?.copyWith(
+                              color: scheme.primary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -140,13 +154,18 @@ class _HomeTab extends ConsumerWidget {
               // ---- Quick actions --------------------------------------------
               Text('What would you like to do?', style: text.titleLarge),
               const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 2,
+              GridView(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.25,
+                // A fixed tile height (not an aspect ratio) so tiles never
+                // get too short on narrow phones; it grows with the user's
+                // text-size setting so large text doesn't overflow either.
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent: MediaQuery.textScalerOf(context).scale(150),
+                ),
                 children:
                     [
                           _ActionTile(
@@ -223,9 +242,14 @@ class _StreakCard extends StatelessWidget {
                   children: [
                     Icon(AppIcons.flame(context), color: AppColors.gold),
                     const SizedBox(width: 6),
-                    Text(
-                      '${DemoData.streakDays}-day streak',
-                      style: text.titleMedium?.copyWith(color: AppColors.gold),
+                    Flexible(
+                      child: Text(
+                        '${DemoData.streakDays}-day streak',
+                        style: text.titleMedium?.copyWith(
+                          color: AppColors.gold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -315,10 +339,17 @@ class _ActionTile extends StatelessWidget {
                 child: Icon(icon, color: scheme.onPrimaryContainer),
               ),
               const Spacer(),
-              Text(label, style: text.titleMedium),
+              Text(
+                label,
+                style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               Text(
                 hint,
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
