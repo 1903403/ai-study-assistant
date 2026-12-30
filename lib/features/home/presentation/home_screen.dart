@@ -83,13 +83,14 @@ class _HomeTab extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     // Name and class come from the student's profile (saved at sign-up),
-    // falling back to the login metadata, then the demo student.
+    // falling back to the login metadata, then a neutral word. Never fall
+    // back to a sample name: a real student would be greeted as someone else.
     final user = ref.watch(authStateProvider).value;
     final profile = ref.watch(myProfileProvider).value;
     final firstName = profile?.firstName.trim() ?? '';
     final name = firstName.isNotEmpty
         ? firstName
-        : (user?.firstName ?? DemoData.studentFirstName);
+        : (user?.firstName ?? 'Student');
     final levelSummary = profile?.summary ?? '';
 
     return SafeArea(

@@ -28,7 +28,9 @@ void main() {
     await settle(tester);
     await settle(tester);
 
-    // Home greets the (demo) student.
+    // Home greets the person who signed in, not the sample student.
+    expect(find.textContaining('Ada'), findsOneWidget);
+    expect(find.textContaining('Chiamaka'), findsNothing);
     expect(find.text('What would you like to do?'), findsOneWidget);
   });
 

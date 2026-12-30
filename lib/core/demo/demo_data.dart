@@ -22,8 +22,6 @@ class DemoChat {
 }
 
 abstract final class DemoData {
-  static const studentFirstName = 'Chiamaka';
-  static const level = 'SS2 · Science';
   static const examGoal = 'WAEC 2027';
 
   /// Consecutive days studied: shown as a streak on Home.

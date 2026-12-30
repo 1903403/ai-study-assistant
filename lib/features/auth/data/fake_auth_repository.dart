@@ -9,7 +9,7 @@ import '../domain/auth_repository.dart';
 ///
 /// Any email and password (6+ characters) "works", so a recruiter trying the
 /// web demo can walk through the whole flow without a real backend.
-/// Nothing is stored: refreshing the page signs you out.
+/// Accounts live in memory only: refreshing the page forgets them.
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
     AppUser? initialUser,
@@ -25,6 +25,10 @@ class FakeAuthRepository implements AuthRepository {
   final Duration latency;
 
   AppUser? _user;
+
+  /// Profiles of accounts created in this session, by lower-case email, so
+  /// signing back in shows the same student.
+  final _accounts = <String, StudentProfile>{};
 
   // Broadcast controllers let several listeners (router, screens) subscribe.
   final _controller = StreamController<AppUser?>.broadcast();
@@ -51,7 +55,32 @@ class FakeAuthRepository implements AuthRepository {
     if (password.length < 6) {
       throw const AuthException('Incorrect email or password.');
     }
-    _setUser(AppUser(id: 'demo-user', email: email, firstName: 'Chiamaka'));
+    // A known account gets its own profile back. Any other email gets the
+    // sample student's studies, but greeted by the name in the email.
+    final name = nameFromEmail(email);
+    final profile =
+        _accounts[email.trim().toLowerCase()] ??
+        (name == null || name == FakeProfileRepository.sample.firstName
+            ? FakeProfileRepository.sample
+            : FakeProfileRepository.sample.copyWith(
+                firstName: name,
+                lastName: '',
+              ));
+    profiles?.save(profile);
+    _setUser(
+      AppUser(id: 'demo-user', email: email, firstName: profile.firstName),
+    );
+  }
+
+  /// Guesses a first name from an email: "raymond.obi21@x.com" → "Raymond".
+  /// Returns null when the email doesn't start with letters.
+  static String? nameFromEmail(String email) {
+    final match = RegExp(
+      r'^[a-z]+',
+      caseSensitive: false,
+    ).stringMatch(email.trim());
+    if (match == null) return null;
+    return match[0].toUpperCase() + match.substring(1).toLowerCase();
   }
 
   @override
@@ -64,6 +93,7 @@ class FakeAuthRepository implements AuthRepository {
     if (email.toLowerCase() == 'taken@example.com') {
       throw const AuthException('An account with this email already exists.');
     }
+    _accounts[email.trim().toLowerCase()] = profile;
     profiles?.save(profile);
     _setUser(
       AppUser(id: 'demo-user', email: email, firstName: profile.firstName),
