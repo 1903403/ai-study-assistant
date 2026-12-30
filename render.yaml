@@ -1,0 +1,24 @@
+# Tells Render how to run the Python AI service (a "Blueprint").
+# Render dashboard → New → Blueprint → choose this repo.
+services:
+  - type: web
+    name: studia-ai
+    runtime: python
+    plan: free # sleeps after 15 idle minutes; about a minute to wake
+    region: frankfurt # the closest region to Nigeria
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      # sync: false means Render asks for the value and keeps it private.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: DAILY_MESSAGE_LIMIT
+        value: "30"

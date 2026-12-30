@@ -130,7 +130,6 @@ def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[Server]:
         daily_message_limit=3,
     )
     db, ai = FakeSupabase(), FakeAi()
-    app = create_app(settings, ai)
+    app = create_app(settings, ai, httpx.MockTransport(db.handle))
     with TestClient(app) as client:
-        app.state.http = httpx.AsyncClient(transport=httpx.MockTransport(db.handle))
         yield Server(client, db, ai)

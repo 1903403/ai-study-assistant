@@ -27,14 +27,18 @@ def create_ai(settings: Settings) -> AiProvider:
     return GeminiAi(key, settings.gemini_model)
 
 
-def create_app(settings: Settings, ai: AiProvider | None = None) -> FastAPI:
-    """Builds the app. Tests pass their own settings and a fake AI."""
+def create_app(
+    settings: Settings,
+    ai: AiProvider | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
+    """Builds the app. Tests pass a fake AI and a fake network (transport)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.ai = ai or create_ai(settings)
         # One shared client reuses connections, which makes requests faster.
-        async with httpx.AsyncClient(timeout=15) as client:
+        async with httpx.AsyncClient(timeout=15, transport=transport) as client:
             app.state.http = client
             yield
 
