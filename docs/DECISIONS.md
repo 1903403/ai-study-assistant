@@ -66,3 +66,29 @@ Each entry: the choice, the options considered, and why. Newest at the bottom.
 - **Context:** the app rendered at full phone resolution, but subtitles, labels and hints looked soft: thin, pale and partly transparent (4.3:1 contrast on cream, below the 4.5:1 WCAG AA minimum).
 - **Chosen:** body text in Medium (500) instead of Regular, a deeper shade of the same brown for secondary text (6.7:1), and solid cream instead of 75-80% cream on the dark panels.
 - **Unchanged:** fonts, sizes, spacing, layout and wording.
+
+## 14. The AI service acts as the student, with no Supabase secret key (2026-12-30)
+- **Options:** (a) give the Python service Supabase's secret key, which bypasses RLS; (b) forward the student's own token on every database request.
+- **Chosen:** (b). The service first verifies the token (ES256 signature against the project's public keys, issuer, audience, expiry).
+- **Why:** RLS keeps protecting the data even if the service has a bug, and Gemini's key is the only secret on Render.
+- **Trade-off:** a few extra web requests to Supabase per message.
+
+## 15. Daily limit enforced in the database (2026-12-30)
+- `use_daily_message()` checks and adds in one SQL statement, so two requests at the same moment can't both take the last message. Students can read their count but not change it. The day changes at midnight Nigerian time.
+- Every attempt counts, including failed ones, because each uses the shared AI quota.
+
+## 16. Chat memory: summary plus recent messages (2026-12-30)
+- Once a chat has more than 30 unsummarised messages, all but the newest 20 are folded into a summary stored on the chat. This runs after the reply is sent, so nobody waits for it, and costs about one extra AI call per ten messages.
+- If summarising fails, the messages stay unsummarised and the next reply tries again.
+
+## 17. Streaming with Server-Sent Events (2026-12-30)
+- **Options:** WebSockets, Supabase Realtime, or SSE over a normal POST.
+- **Chosen:** SSE. Replies only flow one way, and it works with plain HTTP on web and Android.
+- The app chooses each question's id. Retrying after a dropped connection can't save it twice, and returns the answer if it was already saved. Stop closes the connection and the server keeps the partial answer.
+
+## 18. Gemini model (2026-12-30)
+- `gemini-3.8-flash` by default: stable and free of charge on the free tier per Google's pricing page. Set by `GEMINI_MODEL`, so it can change without a code change.
+
+## 19. gpt_markdown for replies (2026-12-30)
+- Renders Markdown and LaTeX, supports web and Android, BSD-3, and 1.4+ uses `material_ui` so it follows our theme (1.3 doesn't). Images in AI text are never downloaded, because an image address could leak what a student wrote.
+- It adds about 2 MB to the web download, so the chat screen is loaded only when a chat is first opened (`chat_page.dart`).

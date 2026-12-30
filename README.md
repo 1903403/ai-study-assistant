@@ -21,7 +21,8 @@ A Flutter app for secondary-school and university students. Chat with an AI tuto
 Flutter app ──(auth, data, files)──▶ Supabase   (RLS on every table)
      │
      └──(JWT)──▶ Python FastAPI (Render) ──▶ Gemini API
-                 (verifies the Supabase JWT; the only place the AI key lives)
+                 │  verifies the JWT; the only place the AI key lives
+                 └──(same JWT)──▶ Supabase   (RLS still applies)
 ```
 
 Feature-first folders: `lib/features/<feature>/{data,domain,presentation}`, shared code in `lib/core`. Widgets talk to repository interfaces, never to the backend directly.
@@ -41,7 +42,9 @@ flutter run -d chrome --web-port 5000 --dart-define-from-file=env/dev.json
 flutter analyze && flutter test
 ```
 
-Database setup: run the SQL files in `supabase/migrations/` in filename order in the Supabase SQL Editor, then `supabase/tests/rls_profiles_test.sql` to prove Row Level Security works.
+Database setup: run the SQL files in `supabase/migrations/` in filename order in the Supabase SQL Editor, then the scripts in `supabase/tests/` to prove Row Level Security works.
+
+AI service: see [backend/README.md](backend/README.md).
 
 ## Key decisions
 
