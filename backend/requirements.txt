@@ -1,0 +1,8 @@
+# What the live server installs. Versions are pinned so Render builds exactly
+# what was tested.
+fastapi==0.170.5
+google-genai==3.12.0
+httpx==0.29.0
+pydantic-settings==2.16.4
+pyjwt[crypto]==2.15.1
+uvicorn==0.58.0
