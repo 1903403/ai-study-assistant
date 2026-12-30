@@ -12,6 +12,12 @@ abstract final class Routes {
   static const resetPassword = '/reset-password';
   static const home = '/home';
 
+  /// A new chat. The chat is only saved once the first question is sent.
+  static const newChat = '/chats/new';
+
+  /// An existing chat, e.g. "/chats/3f2a…".
+  static String chat(String id) => '/chats/$id';
+
   /// Routes a signed-out user is allowed to see.
   static const public = {splash, welcome, signIn, signUp, forgotPassword};
 }

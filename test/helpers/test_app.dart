@@ -2,6 +2,8 @@ import 'package:ai_study_assistant/app.dart';
 import 'package:ai_study_assistant/core/storage/preferences.dart';
 import 'package:ai_study_assistant/features/auth/data/fake_auth_repository.dart';
 import 'package:ai_study_assistant/features/auth/presentation/auth_providers.dart';
+import 'package:ai_study_assistant/features/chat/data/fake_chat_repository.dart';
+import 'package:ai_study_assistant/features/chat/presentation/chat_providers.dart';
 import 'package:ai_study_assistant/features/profile/data/fake_profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,9 +14,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// screen with in-memory fakes (no network, no delays).
 ///
 /// Returns the fakes so a test can inspect what was saved.
-Future<({FakeAuthRepository auth, FakeProfileRepository profiles})> pumpApp(
-  WidgetTester tester,
-) async {
+Future<
+  ({
+    FakeAuthRepository auth,
+    FakeProfileRepository profiles,
+    FakeChatRepository chats,
+  })
+>
+pumpApp(WidgetTester tester, {FakeChatRepository? chats}) async {
   tester.view.physicalSize = const Size(1170, 2532); // iPhone-ish, 3x
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -24,17 +31,20 @@ Future<({FakeAuthRepository auth, FakeProfileRepository profiles})> pumpApp(
   final profiles = FakeProfileRepository();
   final auth = FakeAuthRepository(profiles: profiles, latency: Duration.zero);
 
+  chats ??= FakeChatRepository(wordDelay: const Duration(milliseconds: 1));
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authRepositoryProvider.overrideWithValue(auth),
         profileRepositoryProvider.overrideWithValue(profiles),
+        chatRepositoryProvider.overrideWithValue(chats),
       ],
       child: const StudiaApp(),
     ),
   );
-  return (auth: auth, profiles: profiles);
+  return (auth: auth, profiles: profiles, chats: chats);
 }
 
 /// Pumps enough frames for a navigation or animation to finish.
@@ -57,3 +67,15 @@ Future<void> passSplash(WidgetTester tester) async {
 
 /// Finds the text field whose label is [label] (e.g. 'Email').
 Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+/// Signs in from the welcome screen and lands on Home.
+Future<void> signIn(WidgetTester tester) async {
+  await passSplash(tester);
+  await tester.tap(find.text('I already have an account'));
+  await settle(tester);
+  await tester.enterText(field('Email'), 'ada@example.com');
+  await tester.enterText(field('Password'), 'secret123');
+  await tester.tap(find.text('Sign in'));
+  await settle(tester);
+  await settle(tester);
+}

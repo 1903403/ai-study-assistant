@@ -8,6 +8,7 @@ import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/auth/presentation/sign_up/sign_up_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/chat/presentation/chat_page.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import 'routes.dart';
@@ -57,6 +58,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.home,
         pageBuilder: (_, state) => _fade(state, const HomeScreen()),
+      ),
+      // "/chats/new" also matches this, with the id "new".
+      GoRoute(
+        path: '/chats/:id',
+        builder: (_, state) => ChatPage(
+          chatKey: state.pathParameters['id']!,
+          hint: state.uri.queryParameters['hint'],
+        ),
       ),
     ],
   );

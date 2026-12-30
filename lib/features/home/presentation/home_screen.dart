@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/demo/demo_data.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/adaptive.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../chat/presentation/chat_providers.dart';
+import '../../chat/presentation/chat_tile.dart';
+import '../../chat/presentation/chats_tab.dart';
 
 /// The main shell after sign-in: a bottom navigation bar with four tabs.
 ///
-/// Only the Home tab has content in milestone 1. Chats, Library and Quizzes
-/// show a friendly "coming soon" state and get built in milestones 3–5.
+/// Library and Quizzes show a friendly "coming soon" state until they are
+/// built in milestones 4 and 5.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -25,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       const _HomeTab(),
-      const _ComingSoon(title: 'Chats', milestone: 3),
+      const ChatsTab(),
       const _ComingSoon(title: 'Library', milestone: 4),
       const _ComingSoon(title: 'Quizzes', milestone: 5),
     ];
@@ -92,6 +97,7 @@ class _HomeTab extends ConsumerWidget {
         ? firstName
         : (user?.firstName ?? 'Student');
     final levelSummary = profile?.summary ?? '';
+    final recentChats = ref.watch(chatsProvider).value?.take(3) ?? const [];
 
     return SafeArea(
       child: Center(
@@ -173,6 +179,7 @@ class _HomeTab extends ConsumerWidget {
                             icon: AppIcons.chat(context),
                             label: 'Ask your tutor',
                             hint: 'Explain any topic',
+                            onTap: () => context.push(Routes.newChat),
                           ),
                           _ActionTile(
                             icon: AppIcons.summarise(context),
@@ -188,20 +195,27 @@ class _HomeTab extends ConsumerWidget {
                             icon: AppIcons.solve(context),
                             label: 'Solve a problem',
                             hint: 'Maths, physics, more',
+                            onTap: () => context.push(
+                              Uri(
+                                path: Routes.newChat,
+                                queryParameters: {'hint': 'Type the problem…'},
+                              ).toString(),
+                            ),
                           ),
                         ]
                         .animate(interval: 70.ms)
                         .fadeIn(duration: 400.ms)
                         .scaleXY(begin: 0.92, curve: Curves.easeOutBack),
               ),
-              const SizedBox(height: 28),
-
               // ---- Recent chats ---------------------------------------------
-              Text('Continue studying', style: text.titleLarge),
-              const SizedBox(height: 12),
-              for (final chat in DemoData.recentChats) ...[
-                _RecentChatTile(chat: chat),
-                const SizedBox(height: 10),
+              if (recentChats.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                Text('Continue studying', style: text.titleLarge),
+                const SizedBox(height: 12),
+                for (final chat in recentChats) ...[
+                  ChatTile(chat: chat),
+                  const SizedBox(height: 10),
+                ],
               ],
             ],
           ),
@@ -307,11 +321,15 @@ class _ActionTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.hint,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String hint;
+
+  /// Null while the feature isn't built yet: tapping then says so.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -321,9 +339,11 @@ class _ActionTile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        // Features arrive in later milestones; tell the user politely.
-        onTap: () => ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$label is coming soon.'))),
+        onTap:
+            onTap ??
+            () => ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('$label is coming soon.'))),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -352,44 +372,6 @@ class _ActionTile extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A row in "Continue studying".
-class _RecentChatTile extends StatelessWidget {
-  const _RecentChatTile({required this.chat});
-  final DemoChat chat;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        title: Text(chat.title, style: text.titleMedium),
-        subtitle: Text(
-          chat.preview,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-        leading: CircleAvatar(
-          backgroundColor: scheme.secondaryContainer,
-          child: Text(
-            chat.subject.characters.first,
-            style: text.titleMedium?.copyWith(
-              color: scheme.onSecondaryContainer,
-            ),
-          ),
-        ),
-        trailing: Text(
-          chat.updatedLabel,
-          style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ),
     );

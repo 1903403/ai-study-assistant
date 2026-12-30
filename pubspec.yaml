@@ -44,6 +44,12 @@ dependencies:
   # --- Backend ------------------------------------------------------------------
   # Supabase client: email/password auth, Postgres (profiles), file storage.
   supabase_flutter: ^2.18.6
+  # HTTP client for our Python AI service (streams the tutor's replies).
+  http: ^1.7.0
+
+  # --- Chat ----------------------------------------------------------------------
+  # Shows the tutor's replies: Markdown formatting plus LaTeX maths.
+  gpt_markdown: ^1.4.2
 
 dev_dependencies:
   flutter_test:
