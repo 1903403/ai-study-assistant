@@ -48,7 +48,7 @@ Sign in | Library | Upload | Document (Summary, Quiz, Ask) | Take quiz | Results
 
 ## Milestones
 - [x] 1. Project setup, theme, fonts, routing, splash and welcome screen, demo mode, CI, live web demo
-- [ ] 2. Sign up (5-step onboarding), sign in, forgot password; Supabase profiles table and RLS, with a test that one user cannot read another's data
+- [x] 2. Sign up (5-step onboarding), sign in, forgot password; Supabase profiles table and RLS, with a test that one user cannot read another's data
 - [ ] 3. Python FastAPI AI service: provider interface, multiple chats with memory, streamed replies, daily cap; deploy to Render
 - [ ] 4. Uploads (PDF, DOCX, PPTX, TXT, images), text extraction, library, summaries at three lengths
 - [ ] 5. Quiz generation, taking a quiz, results by topic, AI feedback
