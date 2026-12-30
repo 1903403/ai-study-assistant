@@ -41,7 +41,7 @@ flutter run -d chrome --web-port 5000 --dart-define-from-file=env/dev.json
 flutter analyze && flutter test
 ```
 
-Database setup: run the SQL files in `supabase/migrations/` in the Supabase SQL Editor, then `supabase/tests/rls_profiles_test.sql` to prove Row Level Security works.
+Database setup: run the SQL files in `supabase/migrations/` in filename order in the Supabase SQL Editor, then `supabase/tests/rls_profiles_test.sql` to prove Row Level Security works.
 
 ## Key decisions
 

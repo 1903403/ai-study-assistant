@@ -56,3 +56,8 @@ Each entry: the choice, the options considered, and why. Newest at the bottom.
 
 ## 11. Supabase publishable key (2026-12-29)
 - supabase_flutter 2.18 deprecates `anonKey` in favour of `publishableKey` (`sb_publishable_…`). Config names follow: `SUPABASE_PUBLISHABLE_KEY` in `env/*.json` and GitHub Secrets.
+
+## 12. Explicit table grants alongside RLS (2026-12-30)
+- **Context:** the RLS test failed on the real project with `permission denied for table profiles`. Policies choose which rows a role can reach, but the role also needs a `GRANT` on the table, and this project does not add one automatically.
+- **Chosen:** every table's migration states its own grants. For `profiles`: `select, update` for `authenticated`, nothing for `anon`.
+- **Why:** least privilege, and the same result on every Supabase project. It is a second migration because the first had already been run.

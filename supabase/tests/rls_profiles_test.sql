@@ -2,7 +2,7 @@
 -- RLS test: one student must never see or change another student's profile.
 --
 -- How to run: Supabase dashboard → SQL Editor → New query → paste → Run.
--- Run it AFTER migrations/20261229000001_profiles.sql.
+-- Run it AFTER every file in supabase/migrations/.
 --
 -- Result:
 --   • Success → one row: rls_test_result = 'PASS: all 7 checks passed'
@@ -68,14 +68,19 @@ begin
     insert into public.profiles (id) values (gen_random_uuid());
     raise exception 'FAIL: Ada inserted a profile directly';
   exception
-    when insufficient_privilege then null; -- blocked by RLS: good
+    when insufficient_privilege then null; -- blocked: good
   end;
 
-  -- 7. A signed-out visitor (anon role) sees no profiles at all.
+  -- 7. A signed-out visitor (anon role) sees no profiles at all. Being refused
+  --    access to the table is the expected result; seeing 0 rows is also safe.
   execute 'set local role anon';
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-  select count(*) into n from public.profiles where id in (ada, bayo);
-  if n <> 0 then raise exception 'FAIL: signed-out visitor can read profiles'; end if;
+  begin
+    select count(*) into n from public.profiles where id in (ada, bayo);
+    if n <> 0 then raise exception 'FAIL: signed-out visitor can read profiles'; end if;
+  exception
+    when insufficient_privilege then null; -- blocked: good
+  end;
 
   -- Cleanup (back to admin): deleting the users cascades to their profiles.
   execute 'reset role';
