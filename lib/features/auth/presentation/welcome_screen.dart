@@ -208,7 +208,7 @@ class _HeroPanel extends StatelessWidget {
                             s.body,
                             textAlign: TextAlign.center,
                             style: text.bodyLarge?.copyWith(
-                              color: AppColors.cream.withValues(alpha: 0.8),
+                              color: AppColors.cream,
                             ),
                           ),
                         ],

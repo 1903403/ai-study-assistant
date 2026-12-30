@@ -61,3 +61,8 @@ Each entry: the choice, the options considered, and why. Newest at the bottom.
 - **Context:** the RLS test failed on the real project with `permission denied for table profiles`. Policies choose which rows a role can reach, but the role also needs a `GRANT` on the table, and this project does not add one automatically.
 - **Chosen:** every table's migration states its own grants. For `profiles`: `select, update` for `authenticated`, nothing for `anon`.
 - **Why:** least privilege, and the same result on every Supabase project. It is a second migration because the first had already been run.
+
+## 13. Sharper secondary text (2026-12-30)
+- **Context:** the app rendered at full phone resolution, but subtitles, labels and hints looked soft: thin, pale and partly transparent (4.3:1 contrast on cream, below the 4.5:1 WCAG AA minimum).
+- **Chosen:** body text in Medium (500) instead of Regular, a deeper shade of the same brown for secondary text (6.7:1), and solid cream instead of 75-80% cream on the dark panels.
+- **Unchanged:** fonts, sizes, spacing, layout and wording.

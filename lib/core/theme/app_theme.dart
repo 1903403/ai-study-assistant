@@ -31,7 +31,8 @@ abstract final class AppTheme {
       onError: Colors.white,
       surface: AppColors.cream,
       onSurface: AppColors.espressoDeep,
-      onSurfaceVariant: Color(0xFF7D6A5C),
+      // Secondary text. Dark enough to look sharp on cream (contrast 6.7:1).
+      onSurfaceVariant: Color(0xFF5F4E42),
       surfaceContainerLowest: Colors.white,
       surfaceContainerLow: AppColors.ivory,
       surfaceContainer: Color(0xFFF3E6C8),
@@ -153,7 +154,7 @@ abstract final class AppTheme {
           vertical: 18,
         ),
         hintStyle: textTheme.bodyLarge?.copyWith(
-          color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+          color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
         ),
         labelStyle: textTheme.bodyLarge?.copyWith(
           color: scheme.onSurfaceVariant,

@@ -52,9 +52,10 @@ TextTheme buildTextTheme(Color textColor) {
     titleMedium: sans(16, FontWeight.w600, height: 1.3),
     titleSmall: sans(14, FontWeight.w600, height: 1.3),
     // Paragraphs: chat messages, summaries, explanations.
-    bodyLarge: sans(16, FontWeight.w400),
-    bodyMedium: sans(14, FontWeight.w400),
-    bodySmall: sans(12.5, FontWeight.w400),
+    // Medium (500), not Regular: thin strokes look soft on phone screens.
+    bodyLarge: sans(16, FontWeight.w500),
+    bodyMedium: sans(14, FontWeight.w500),
+    bodySmall: sans(12.5, FontWeight.w500),
     // Buttons, chips, captions.
     labelLarge: sans(15, FontWeight.w600, height: 1.2),
     labelMedium: sans(13, FontWeight.w600, height: 1.2),

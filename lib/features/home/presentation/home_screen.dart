@@ -261,9 +261,7 @@ class _StreakCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${DemoData.weeklyAnswered} of ${DemoData.weeklyGoal} questions this week',
-                  style: text.bodyMedium?.copyWith(
-                    color: AppColors.cream.withValues(alpha: 0.75),
-                  ),
+                  style: text.bodyMedium?.copyWith(color: AppColors.cream),
                 ),
               ],
             ),
